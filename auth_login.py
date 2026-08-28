@@ -8,7 +8,7 @@ load_dotenv()
 CLIENT_ID = os.environ["CLIENT_ID"]
 TENANT_ID = os.environ.get("TENANT_ID", "common")
 AUTHORITY = f"https://login.microsoftonline.com/{TENANT_ID}"
-SCOPES = ["Mail.ReadWrite", "Mail.Send", "User.Read"]
+SCOPES = ["Mail.ReadWrite", "Mail.Send", "Calendars.Read", "User.Read"]
 CACHE_PATH = "token_cache.bin"
 
 

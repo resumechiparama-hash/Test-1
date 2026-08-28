@@ -1,5 +1,6 @@
 import os
 import atexit
+from datetime import datetime, timedelta, timezone
 import msal
 import requests
 from dotenv import load_dotenv
@@ -9,7 +10,7 @@ load_dotenv()
 CLIENT_ID = os.environ["CLIENT_ID"]
 TENANT_ID = os.environ.get("TENANT_ID", "common")
 AUTHORITY = f"https://login.microsoftonline.com/{TENANT_ID}"
-SCOPES = ["Mail.ReadWrite", "Mail.Send", "User.Read"]
+SCOPES = ["Mail.ReadWrite", "Mail.Send", "Calendars.Read", "User.Read"]
 CACHE_PATH = "token_cache.bin"
 GRAPH_ROOT = "https://graph.microsoft.com/v1.0"
 
@@ -99,6 +100,22 @@ def reply_message(message_id, comment):
     resp = requests.post(f"{GRAPH_ROOT}/me/messages/{message_id}/reply", headers=_headers(),
                           json={"comment": comment})
     _raise_for_status(resp)
+
+
+def list_events(days_ahead=7):
+    now = datetime.now(timezone.utc)
+    params = {
+        "startDateTime": now.isoformat(),
+        "endDateTime": (now + timedelta(days=days_ahead)).isoformat(),
+        "$select": "subject,start,end,location,organizer,isAllDay,webLink",
+        "$orderby": "start/dateTime",
+        "$top": 50,
+    }
+    headers = _headers()
+    headers["Prefer"] = 'outlook.timezone="UTC"'
+    resp = requests.get(f"{GRAPH_ROOT}/me/calendarView", headers=headers, params=params)
+    _raise_for_status(resp)
+    return resp.json().get("value", [])
 
 
 def send_mail(to, subject, body):

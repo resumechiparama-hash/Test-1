@@ -36,6 +36,16 @@ def api_digest():
                     sorted(groups.items(), key=lambda kv: -len(kv[1]))])
 
 
+@app.route("/api/events")
+def api_events():
+    days = request.args.get("days", 7, type=int)
+    try:
+        events = graph.list_events(days_ahead=days)
+        return jsonify(events)
+    except RuntimeError as e:
+        return jsonify({"error": str(e)}), 401
+
+
 @app.route("/api/messages/<message_id>/read", methods=["POST"])
 def api_mark_read(message_id):
     is_read = request.json.get("isRead", True)

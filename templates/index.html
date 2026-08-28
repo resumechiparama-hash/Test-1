@@ -13,6 +13,7 @@
       <label><input id="unreadOnly" type="checkbox"> Unread only</label>
       <button id="refreshBtn">Refresh</button>
       <button id="digestBtn">Digest view</button>
+      <button id="calendarBtn">Calendar view</button>
       <button id="composeBtn">Compose</button>
     </div>
   </header>
@@ -25,6 +26,19 @@
 
   <main id="digestView" class="hidden">
     <div id="digestList"></div>
+  </main>
+
+  <main id="calendarView" class="hidden">
+    <div class="toolbar">
+      <label>Show next
+        <select id="calendarDays">
+          <option value="1">1 day</option>
+          <option value="7" selected>7 days</option>
+          <option value="30">30 days</option>
+        </select>
+      </label>
+    </div>
+    <div id="calendarList"></div>
   </main>
 
   <dialog id="composeDialog">

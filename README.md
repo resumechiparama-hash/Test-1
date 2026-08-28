@@ -15,10 +15,11 @@ stored anywhere but your local token cache.
 6. Left menu → **Authentication** → scroll to **Advanced settings** → set
    **"Allow public client flows"** to **Yes** → Save.
 7. Left menu → **API permissions** → **Add a permission** → **Microsoft Graph** →
-   **Delegated permissions** → add: `Mail.ReadWrite`, `Mail.Send`, `User.Read`,
-   `offline_access`. Click **Add permissions**. (Personal Microsoft accounts
-   don't need admin consent; work/school accounts might — click
-   **Grant admin consent** if you see that option and have rights to it.)
+   **Delegated permissions** → add: `Mail.ReadWrite`, `Mail.Send`,
+   `Calendars.Read`, `User.Read`, `offline_access`. Click **Add permissions**.
+   (Personal Microsoft accounts don't need admin consent; work/school
+   accounts might — click **Grant admin consent** if you see that option and
+   have rights to it.)
 
 ## 2. Configure and install
 
@@ -59,6 +60,8 @@ Open http://localhost:5000
 - Per-message actions: mark read/unread, flag, archive, delete, reply
 - Compose new messages
 - **Digest view**: unread messages grouped by sender, for fast triage
+- **Calendar view**: upcoming events (next 1/7/30 days) with time, location,
+  and organizer
 
 ## Notes / limits (intentionally simple for v1)
 
@@ -66,4 +69,11 @@ Open http://localhost:5000
   well-known `archive` folder ID).
 - Reply sends a plain-text reply to all original recipients as-is
   (Graph's `/reply` endpoint) — no rich-text editor.
-- No calendar, contacts, or rules engine yet — ask if you want those added.
+- Calendar view is read-only (no creating/editing events yet).
+- No contacts or rules engine yet — ask if you want those added.
+
+## If you already signed in before adding Calendar view
+
+The app now requests an extra permission (`Calendars.Read`). Re-run
+`python auth_login.py` once to re-consent and refresh your cached token —
+otherwise the Calendar view will show a 401/sign-in error.

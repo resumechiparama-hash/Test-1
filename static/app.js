@@ -1,7 +1,9 @@
 const listView = document.getElementById("listView");
 const digestView = document.getElementById("digestView");
+const calendarView = document.getElementById("calendarView");
 const messageList = document.getElementById("messageList");
 const digestList = document.getElementById("digestList");
+const calendarList = document.getElementById("calendarList");
 const errorBanner = document.getElementById("errorBanner");
 
 function escapeHtml(str) {
@@ -82,6 +84,55 @@ function renderDigest(groups) {
     const subjects = g.messages.map(m => `<li>${escapeHtml(m.subject || "(no subject)")}</li>`).join("");
     div.innerHTML = `<strong>${escapeHtml(g.sender)}</strong> — ${g.count} unread<ul>${subjects}</ul>`;
     digestList.appendChild(div);
+  }
+}
+
+function parseGraphUtc(dt) {
+  if (!dt) return null;
+  return new Date(dt.endsWith("Z") ? dt : dt + "Z");
+}
+
+function formatEventTime(ev) {
+  const start = parseGraphUtc(ev.start && ev.start.dateTime);
+  const end = parseGraphUtc(ev.end && ev.end.dateTime);
+  if (ev.isAllDay) return `${start.toLocaleDateString()} (all day)`;
+  const sameDay = start && end && start.toDateString() === end.toDateString();
+  const startStr = `${start.toLocaleDateString()} ${start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  const endStr = sameDay
+    ? end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : `${end.toLocaleDateString()} ${end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  return `${startStr} – ${endStr}`;
+}
+
+function renderEvents(events) {
+  calendarList.innerHTML = "";
+  if (events.length === 0) {
+    calendarList.innerHTML = "<p>No events in this range.</p>";
+    return;
+  }
+  for (const ev of events) {
+    const div = document.createElement("div");
+    div.className = "event-card";
+    const organizer = (ev.organizer && ev.organizer.emailAddress) || {};
+    const location = (ev.location && ev.location.displayName) || "";
+    div.innerHTML = `
+      <div class="event-time">${escapeHtml(formatEventTime(ev))}</div>
+      <div class="event-subject">${escapeHtml(ev.subject || "(no subject)")}</div>
+      ${location ? `<div class="event-location">${escapeHtml(location)}</div>` : ""}
+      <div class="event-organizer">Organizer: ${escapeHtml(organizer.name || organizer.address || "Unknown")}</div>
+    `;
+    calendarList.appendChild(div);
+  }
+}
+
+async function loadEvents() {
+  clearError();
+  const days = document.getElementById("calendarDays").value;
+  try {
+    const events = await apiFetch(`/api/events?days=${days}`);
+    renderEvents(events);
+  } catch (e) {
+    showError(e.message);
   }
 }
 
@@ -196,19 +247,31 @@ document.getElementById("refreshBtn").addEventListener("click", loadMessages);
 document.getElementById("search").addEventListener("keydown", (e) => { if (e.key === "Enter") loadMessages(); });
 document.getElementById("unreadOnly").addEventListener("change", loadMessages);
 
-document.getElementById("digestBtn").addEventListener("click", () => {
-  const showingDigest = !digestView.classList.contains("hidden");
-  if (showingDigest) {
-    digestView.classList.add("hidden");
-    listView.classList.remove("hidden");
-    document.getElementById("digestBtn").textContent = "Digest view";
-    loadMessages();
-  } else {
-    listView.classList.add("hidden");
-    digestView.classList.remove("hidden");
-    document.getElementById("digestBtn").textContent = "List view";
-    loadDigest();
+const views = {
+  list: { el: listView, load: loadMessages },
+  digest: { el: digestView, load: loadDigest },
+  calendar: { el: calendarView, load: loadEvents },
+};
+let activeView = "list";
+
+function showView(name) {
+  activeView = name;
+  for (const [key, { el }] of Object.entries(views)) {
+    el.classList.toggle("hidden", key !== name);
   }
+  document.getElementById("digestBtn").textContent = name === "digest" ? "List view" : "Digest view";
+  document.getElementById("calendarBtn").textContent = name === "calendar" ? "List view" : "Calendar view";
+  views[name].load();
+}
+
+document.getElementById("digestBtn").addEventListener("click", () => {
+  showView(activeView === "digest" ? "list" : "digest");
 });
+
+document.getElementById("calendarBtn").addEventListener("click", () => {
+  showView(activeView === "calendar" ? "list" : "calendar");
+});
+
+document.getElementById("calendarDays").addEventListener("change", loadEvents);
 
 loadMessages();
