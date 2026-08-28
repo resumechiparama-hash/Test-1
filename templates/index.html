@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Outlook Inbox Manager</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Outlook Inbox Manager</h1>
+    <div class="toolbar">
+      <input id="search" type="text" placeholder="Search subject/body/sender...">
+      <label><input id="unreadOnly" type="checkbox"> Unread only</label>
+      <button id="refreshBtn">Refresh</button>
+      <button id="digestBtn">Digest view</button>
+      <button id="composeBtn">Compose</button>
+    </div>
+  </header>
+
+  <div id="errorBanner" class="error hidden"></div>
+
+  <main id="listView">
+    <ul id="messageList"></ul>
+  </main>
+
+  <main id="digestView" class="hidden">
+    <div id="digestList"></div>
+  </main>
+
+  <dialog id="composeDialog">
+    <form id="composeForm">
+      <h2>New message</h2>
+      <label>To <input name="to" type="email" required></label>
+      <label>Subject <input name="subject" type="text" required></label>
+      <label>Body <textarea name="body" rows="8" required></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" id="cancelCompose">Cancel</button>
+        <button type="submit">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="replyDialog">
+    <form id="replyForm">
+      <h2>Reply</h2>
+      <input type="hidden" name="messageId">
+      <label>Message <textarea name="comment" rows="6" required></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" id="cancelReply">Cancel</button>
+        <button type="submit">Send reply</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
